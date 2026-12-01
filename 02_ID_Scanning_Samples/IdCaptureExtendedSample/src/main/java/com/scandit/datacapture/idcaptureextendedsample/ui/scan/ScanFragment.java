@@ -36,6 +36,7 @@ import com.scandit.datacapture.core.ui.DataCaptureView;
 import com.scandit.datacapture.id.data.RejectionReason;
 import com.scandit.datacapture.id.ui.overlay.IdCaptureOverlay;
 import com.scandit.datacapture.idcaptureextendedsample.R;
+import com.scandit.datacapture.idcaptureextendedsample.data.CapturedDataType;
 import com.scandit.datacapture.idcaptureextendedsample.di.Injector;
 import com.scandit.datacapture.idcaptureextendedsample.ui.MainActivity;
 import com.scandit.datacapture.idcaptureextendedsample.ui.result.CaptureResult;
@@ -223,6 +224,27 @@ public class ScanFragment extends Fragment
         this.uiState = uiState;
 
         updateOverlay();
+        updateSelectedMode();
+    }
+
+    /**
+     * Select the tab of the kind of ID document element being captured. The tab restored with the
+     * view state may belong to a previous ID capture configuration.
+     */
+    private void updateSelectedMode() {
+        modeNavigation.getMenu().findItem(menuItemIdOf(uiState.getMode())).setChecked(true);
+    }
+
+    private static int menuItemIdOf(CapturedDataType mode) {
+        switch (mode) {
+            case MRZ:
+                return R.id.mrz;
+            case VIZ:
+                return R.id.viz;
+            case BARCODE:
+            default:
+                return R.id.barcode;
+        }
     }
 
     /**

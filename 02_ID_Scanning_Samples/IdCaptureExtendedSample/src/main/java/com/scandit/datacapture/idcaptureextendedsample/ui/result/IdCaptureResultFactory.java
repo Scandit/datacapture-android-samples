@@ -25,8 +25,6 @@ import com.scandit.datacapture.id.data.IdImageType;
 import com.scandit.datacapture.id.data.IdImages;
 import com.scandit.datacapture.id.data.IdSide;
 
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -46,23 +44,13 @@ public abstract class IdCaptureResultFactory {
         List<CaptureResult.Entry> entries = extractEntries(capturedId);
 
         /*
-         * Extract and convert the desired document images.
+         * Extract the desired document images.
          */
         IdImages images = capturedId.getImages();
-        byte[] idFrontImageBytes = null;
-        byte[] idBackImageBytes = null;
-
         Bitmap idFrontImage = images.getCroppedDocument(IdSide.FRONT);
-        if (idFrontImage != null) {
-            idFrontImageBytes = convertImageToBytes(idFrontImage);
-        }
-
         Bitmap idBackImage = images.getCroppedDocument(IdSide.BACK);
-        if (idBackImage != null) {
-            idBackImageBytes = convertImageToBytes(idBackImage);
-        }
 
-        return new CaptureResult(entries, idFrontImageBytes, idBackImageBytes);
+        return new CaptureResult(entries, idFrontImage, idBackImage);
     }
 
     /*
@@ -99,18 +87,5 @@ public abstract class IdCaptureResultFactory {
         if (value != null) {
             fields.add(new CaptureResult.Entry(label, dateFormat.format(value.getLocalDate())));
         }
-    }
-
-    private static byte[] convertImageToBytes(Bitmap image) {
-        try {
-            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-            image.compress(Bitmap.CompressFormat.PNG, 100, byteArrayOutputStream);
-            byte[] byteArray = byteArrayOutputStream.toByteArray();
-            byteArrayOutputStream.flush();
-            return byteArray;
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        return new byte[]{};
     }
 }

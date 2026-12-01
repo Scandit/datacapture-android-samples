@@ -14,14 +14,18 @@
 
 package com.scandit.datacapture.idcaptureextendedsample.ui;
 
+import android.os.Bundle;
 import android.view.MenuItem;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.scandit.datacapture.idcaptureextendedsample.R;
 import com.scandit.datacapture.idcaptureextendedsample.ui.result.CaptureResult;
 import com.scandit.datacapture.idcaptureextendedsample.ui.result.ResultFragment;
+import com.scandit.datacapture.idcaptureextendedsample.ui.result.ResultViewModel;
 
 /**
  * The singleton Activity that displays the UI of this sample.
@@ -31,6 +35,22 @@ public class MainActivity extends AppCompatActivity {
 
     public MainActivity() {
         super(R.layout.main_activity);
+    }
+
+    @Override
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        /*
+         * The result lives only in memory, so a result screen restored after the process was
+         * killed has nothing to show. Go back to scanning instead.
+         */
+        boolean resultScreenRestored =
+                getSupportFragmentManager().findFragmentByTag(KEY_RESULT_SCREEN) != null;
+        if (resultScreenRestored
+                && !new ViewModelProvider(this).get(ResultViewModel.class).hasResult()) {
+            getSupportFragmentManager().popBackStack();
+        }
     }
 
     @Override
@@ -48,8 +68,9 @@ public class MainActivity extends AppCompatActivity {
      */
     public void goToResultScreen(CaptureResult captureResult) {
         if (getSupportFragmentManager().findFragmentByTag(KEY_RESULT_SCREEN) == null) {
+            new ViewModelProvider(this).get(ResultViewModel.class).onResult(captureResult);
             getSupportFragmentManager().beginTransaction()
-                    .replace(R.id.scan_fragment_container, ResultFragment.create(captureResult), KEY_RESULT_SCREEN)
+                    .replace(R.id.scan_fragment_container, ResultFragment.create(), KEY_RESULT_SCREEN)
                     .addToBackStack(null)
                     .commit();
         }

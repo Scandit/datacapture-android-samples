@@ -14,38 +14,26 @@
 
 package com.scandit.datacapture.idcaptureextendedsample.ui.result;
 
-import android.os.Parcel;
-import android.os.Parcelable;
+import android.graphics.Bitmap;
 
 import androidx.annotation.Nullable;
 
-import androidx.core.os.ParcelCompat;
 import java.util.ArrayList;
 import java.util.Collection;
 
-public class CaptureResult implements Parcelable {
-    public static final Creator<CaptureResult> CREATOR = new Creator<CaptureResult>() {
-        public CaptureResult createFromParcel(Parcel in) {
-            return new CaptureResult(in);
-        }
-
-        public CaptureResult[] newArray(int size) {
-            return new CaptureResult[size];
-        }
-    };
-
+public class CaptureResult {
     private final ArrayList<Entry> entries;
-    @Nullable private final byte[] idFrontImageBytes;
-    @Nullable private final byte[] idBackImageBytes;
+    @Nullable private final Bitmap idFrontImage;
+    @Nullable private final Bitmap idBackImage;
 
     public CaptureResult(
             Collection<Entry> entries,
-            @Nullable byte[] idFrontImageBytes,
-            @Nullable byte[] idBackImageBytes
+            @Nullable Bitmap idFrontImage,
+            @Nullable Bitmap idBackImage
     ) {
         this.entries = new ArrayList<>(entries);
-        this.idFrontImageBytes = idFrontImageBytes;
-        this.idBackImageBytes = idBackImageBytes;
+        this.idFrontImage = idFrontImage;
+        this.idBackImage = idBackImage;
     }
 
     public ArrayList<Entry> getEntries() {
@@ -53,64 +41,19 @@ public class CaptureResult implements Parcelable {
     }
 
     @Nullable
-    public byte[] getIdFrontImageBytes() {
-        return idFrontImageBytes;
+    public Bitmap getIdFrontImage() {
+        return idFrontImage;
     }
+
     @Nullable
-    public byte[] getIdBackImageBytes() {
-        return idBackImageBytes;
+    public Bitmap getIdBackImage() {
+        return idBackImage;
     }
 
-    private CaptureResult(Parcel in) {
-        entries = ParcelCompat.readArrayList(in, getClass().getClassLoader(), Entry.class);
-
-        int idFrontImageBytesSize = in.readInt();
-        idFrontImageBytes = new byte[idFrontImageBytesSize];
-        in.readByteArray(idFrontImageBytes);
-
-        int idBackImageBytesSize = in.readInt();
-        idBackImageBytes = new byte[idBackImageBytesSize];
-        in.readByteArray(idBackImageBytes);
-    }
-
-    @Override
-    public void writeToParcel(Parcel dest, int flags) {
-        dest.writeList(entries);
-
-        if (idFrontImageBytes != null) {
-            dest.writeInt(idFrontImageBytes.length);
-            dest.writeByteArray(idFrontImageBytes);
-        }
-        if (idBackImageBytes != null) {
-            dest.writeInt(idBackImageBytes.length);
-            dest.writeByteArray(idBackImageBytes);
-        }
-    }
-
-    @Override
-    public int describeContents() {
-        return 0;
-    }
-
-    public static class Entry implements Parcelable {
-        public static final Creator<Entry> CREATOR = new Creator<Entry>() {
-            public Entry createFromParcel(Parcel in) {
-                return new Entry(in);
-            }
-
-            public Entry[] newArray(int size) {
-                return new Entry[size];
-            }
-        };
-
+    public static class Entry {
         private final String key;
 
         private final String value;
-
-        private Entry(Parcel in) {
-            key = in.readString();
-            value = in.readString();
-        }
 
         public Entry(String key, String value) {
             this.key = key;
@@ -123,15 +66,6 @@ public class CaptureResult implements Parcelable {
 
         public String getValue() {
             return value;
-        }
-
-        @Override
-        public int describeContents() { return 0; }
-
-        @Override
-        public void writeToParcel(Parcel dest, int flags) {
-            dest.writeString(key);
-            dest.writeString(value);
         }
     }
 }

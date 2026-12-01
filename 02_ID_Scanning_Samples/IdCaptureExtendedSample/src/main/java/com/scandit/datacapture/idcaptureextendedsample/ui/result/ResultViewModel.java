@@ -14,10 +14,6 @@
 
 package com.scandit.datacapture.idcaptureextendedsample.ui.result;
 
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-
-import androidx.annotation.Nullable;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
@@ -34,6 +30,8 @@ public class ResultViewModel extends ViewModel {
      */
     private final MutableLiveData<ResultUiState> uiStates = new MutableLiveData<>();
 
+    private boolean hasResult = false;
+
     public ResultViewModel() {
         /*
          * Post the initial UI state.
@@ -44,20 +42,23 @@ public class ResultViewModel extends ViewModel {
     public void onResult(CaptureResult result) {
         uiState = uiState.toBuilder()
                 .data(result.getEntries())
-                .idFrontImage(convertBytesToImage(result.getIdFrontImageBytes()))
-                .idBackImage(convertBytesToImage(result.getIdBackImageBytes()))
+                .idFrontImage(result.getIdFrontImage())
+                .idBackImage(result.getIdBackImage())
                 .build();
+        hasResult = true;
 
         uiStates.postValue(uiState);
     }
 
-    @Nullable
-    private Bitmap convertBytesToImage(byte[] bytes) {
-        if (bytes != null) {
-            return BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
-        } else {
-            return null;
-        }
+    public boolean hasResult() {
+        return hasResult;
+    }
+
+    public void clearResult() {
+        uiState = ResultUiState.builder().build();
+        hasResult = false;
+
+        uiStates.postValue(uiState);
     }
 
     /**

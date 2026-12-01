@@ -25,7 +25,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
-import androidx.core.os.BundleCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.ViewModelProvider;
@@ -39,8 +38,6 @@ import java.util.ArrayList;
 import static androidx.recyclerview.widget.DividerItemDecoration.VERTICAL;
 
 public class ResultFragment extends Fragment {
-    private final static String KEY_CAPTURE_RESULT = "CAPTURE_RESULT";
-
     /**
      * The view model of this fragment.
      */
@@ -66,17 +63,8 @@ public class ResultFragment extends Fragment {
      */
     private ResultListAdapter resultAdapter;
 
-    /*
-     * Store inside a bundle the result data and, if available, the byteArray extracted from the
-     * image of the front and the back sides of the document.
-     */
-    public static ResultFragment create(CaptureResult result) {
-        ResultFragment fragment = new ResultFragment();
-        Bundle args = new Bundle();
-        args.putParcelable(KEY_CAPTURE_RESULT, result);
-        fragment.setArguments(args);
-
-        return fragment;
+    public static ResultFragment create() {
+        return new ResultFragment();
     }
 
     @Override
@@ -84,9 +72,10 @@ public class ResultFragment extends Fragment {
         super.onCreate(savedInstanceState);
 
         /*
-         * Get a reference to this fragment's view model.
+         * Get a reference to the view model holding the latest result. It is shared with the
+         * activity, which sets the result before showing this screen.
          */
-        viewModel = new ViewModelProvider(this).get(ResultViewModel.class);
+        viewModel = new ViewModelProvider(requireActivity()).get(ResultViewModel.class);
     }
 
     @Nullable
@@ -111,10 +100,6 @@ public class ResultFragment extends Fragment {
         recyclerResult.addItemDecoration(new DividerItemDecoration(requireContext(), VERTICAL));
         recyclerResult.setAdapter(resultAdapter);
 
-        // Retrieve the results map from the intent's bundle.
-        viewModel.onResult(
-                BundleCompat.getParcelable(getArguments(), KEY_CAPTURE_RESULT, CaptureResult.class));
-
         return root;
     }
 
@@ -124,6 +109,18 @@ public class ResultFragment extends Fragment {
         activity.setSupportActionBar(toolbar);
         activity.getSupportActionBar().setTitle(R.string.app_name);
         activity.getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+    }
+
+    @Override
+    public void onDestroy() {
+        super.onDestroy();
+
+        /*
+         * The result is held by the activity, so drop it once the user leaves this screen.
+         */
+        if (isRemoving()) {
+            viewModel.clearResult();
+        }
     }
 
     @Override
